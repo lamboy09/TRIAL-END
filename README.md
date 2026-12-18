@@ -1,0 +1,124 @@
+# 📅 Subscription Manager
+
+**by Sri Mokshith Sai**
+
+This single-page web application lets you keep track of and manage your subscriptions. You can add, edit, delete, and view subscriptions all in one place. You can set up notifications for each subscription using NTFY or Gotify. The app provides a general summary of all your subscriptions and a detailed summary for each payment account, all within a single, intuitive interface.
+
+## Features
+- ➕ Add, edit, and delete subscriptions
+- 🗓️ View subscriptions on a calendar
+- 💰 Calculate weekly, monthly, and yearly totals
+- 📊 Detailed summaries per payment account
+- 🖼️ Easy to add icons for each subscription
+- 🔔 Notification system integration with NTFY and Gotify
+- 💱 Support for multiple currencies
+
+## Tech Stack
+
+- ⚛️ Next.js
+- 🔄 React
+- 🗄️ SQLite
+- 🐳 Docker
+- 🎨 Iconify
+
+## Setup
+
+### Using Docker Compose
+
+1. Make sure a `docker-compose.yml` file is present with the following content:
+
+   ```yaml
+   services:
+     app:
+       build: .
+       image: subscription-manager:local
+       ports:
+         - "3000:3000"
+       volumes:
+         - ./data:/app/data
+       restart: unless-stopped
+   ```
+
+2. Create the data directory:
+   ```bash
+   mkdir data
+   ```
+
+3. Build and run with Docker Compose:
+   ```bash
+   docker compose up -d --build
+   ```
+
+4. The app will be available at `http://localhost:3000`.
+
+---
+
+### Manual Setup
+
+Use Node.js 24.22.2 (see `.nvmrc`).
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+2. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+3. The app will be available at `http://localhost:3000`.
+
+## Building for Production
+
+1. Build the application:
+   ```bash
+   npm run build
+   ```
+
+2. Start the production server:
+   ```bash
+   npm start
+   ```
+
+## Adding Icons
+
+This app uses Iconify icons. To add an icon to your subscription, use the icon name from the [Iconify icon library](https://icon-sets.iconify.design/).
+
+## Notifications
+
+The app integrates with NTFY and Gotify for sending notifications. To set up notifications:
+
+1. Go to the Settings page
+2. Choose NTFY or Gotify
+3. Enter your NTFY topic and domain, or your Gotify server URL and application token
+4. Save the settings
+
+You'll receive notifications for upcoming subscription payments.
+
+### Notification timing and troubleshooting
+
+Automatic NTFY and Gotify alerts run at midnight in the application's local time zone,
+for subscriptions with Notify enabled and a payment due that day. Recurring intervals
+and end dates are respected. The container uses UTC unless you configure `TZ`, for
+example `TZ=America/Los_Angeles`. The scheduler logs its next run as a UTC timestamp.
+
+The Test Notification button sends from the application server, using the same delivery
+code as automatic alerts. A successful test confirms delivery connectivity; it does not
+save settings. Save your settings and enable Notify on the subscription as well.
+
+For Docker Compose, inspect startup and delivery logs with:
+
+```bash
+docker compose logs --tail=100 app
+```
+
+Look for `Notification scheduler initialized`, individual delivery outcomes, and the
+notification check summary. Delivery requests have a 15-second deadline. The settings
+window reports DNS, connection timeout/refusal, TLS, and HTTP rejection errors.
+
+The notification URL must be reachable **from the application container**. A URL that
+works in your browser may fail inside Docker because of DNS, firewall, or reverse-proxy
+routing. If both containers share a Docker network, you can use an internal server URL
+such as `http://ntfy:80`; `localhost` inside the application container refers to that
+container itself. Keep TLS certificate verification enabled for HTTPS servers.
